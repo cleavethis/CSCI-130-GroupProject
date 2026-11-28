@@ -256,3 +256,21 @@ body.light-mode #container {
 .key:hover {
     background-color: #a0a0a0;
 }
+/* Wordle tile colors */
+.correct {
+    background-color: #538d4e;
+    border-color: #538d4e;
+    color: white;
+}
+
+.present {
+    background-color: #b59f3b;
+    border-color: #b59f3b;
+    color: white;
+}
+
+.absent {
+    background-color: #787c7e;
+    border-color: #787c7e;
+    color: white;
+}

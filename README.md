@@ -23,3 +23,20 @@ https://www.youtube.com/watch?v=j7OhcuZQ-q8 (Build a Wordle Clone using HTML, CS
 - Previously added a few contact informations with photos of both team memebrs
 - Added more in the css file that connects to the rules file
 - play.html connects to main page, play, and rules (might need to tweak a bit to connect to leaderboard or contact list)
+
+
+11/28/2026 | v0.25 | 3:00 PM
+- Five-letter game board with six rows.
+- Dynamically generated game board using JavaScript.
+- Dynamically generated on-screen keyboard.
+- Physical keyboard input support.
+- On-screen keyboard input support.
+- Letter entry and Backspace functionality.
+- Enter key to submit guesses.
+- Light and dark mode toggle.
+- Separate JavaScript dictionary file (words.js).
+- Five-letter word validation.
+- Random selection of a hidden target word.
+- Correct-answer detection.
+- Green, yellow, and gray letter feedback.
+- Repeated-letter evaluation using letter counts.
