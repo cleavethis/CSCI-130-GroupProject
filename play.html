@@ -3,18 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Play Wordle Clone</title>
+    <title>Play - Wordle Clone</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="theme.js" defer></script>
     <script src="word.js" defer></script>
     <script src="code.js" defer></script>
 </head>
 <body>
-    <div class="header">
-        <h1 class="welcome">Let's Play Wordle Clone!</h1>
-        <button id="toggleModeButton">Toggle Light/Dark Mode</button>
-    </div>
-    <div id="container">
+    <header class="site-header">
+        <a class="site-title" href="index.html">Wordle Clone</a>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="play.html" aria-current="page">Play</a></li>
+                <li><a href="rules.html">Rules</a></li>
+                <li><a href="contact.html">Creator</a></li>
+                <li><a href="leaderboard.html">Leaderboard</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+        <button type="button" id="toggleModeButton">Toggle Light/Dark Mode</button>
+    </header>
+    <main id="container">
         <div class="game-wrapper">
+            <h1 class="page-title">Let's Play Wordle Clone!</h1>
             <div id="board" class="game-board">
                 <!-- Game board will be generated here -->
             </div>
@@ -23,13 +35,9 @@
                 <!-- On-screen keyboard will be generated here -->
             </div>
         </div>
-    </div>
-
-    <!-- Script to toggle light/dark mode -->
-     <div class="footer-links">
-            <a href="./index.html">Home</a>
-            <a href="./play.html">Play</a>
-            <a href="./rules.html">Rules</a>
-       </div>
+    </main>
+    <footer class="site-footer">
+        <p>CSCI 130 Web Programming &middot; Fall 2026 &middot; Wordle Web Application</p>
+    </footer>
 </body>
 </html>
