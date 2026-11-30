@@ -19,7 +19,18 @@ Prerequisites: XAMPP (Apache, PHP 8+, MariaDB/MySQL).
 3. Copy `api/config.example.php` to `api/config.php` and fill in the database values (`api/config.php` is gitignored).
 4. Open http://localhost/130/groupProject/ and check http://localhost/130/groupProject/api/ping.php returns `{"ok":true,...}`.
 
-Database setup, API docs and tests will be added as those phases are built.
+## Database setup
+
+1. Create the database, tables and the `wordle_app` account (XAMPP's MySQL root has no password):
+   `/opt/lampp/bin/mysql -u root < db/schema.sql`
+2. Load the word lists into the `words` table:
+   `/opt/lampp/bin/php db/seed_words.php`
+3. Make sure `api/config.php` (copied from `api/config.example.php`) matches the account in `db/schema.sql`.
+4. Check http://localhost/130/groupProject/api/words.php returns JSON with `answers` and `allowed` lists.
+
+Word list sources, licenses and cleaning rules are in `db/data/README.md`.
+
+API docs and tests will be added as those phases are built.
 
 10/22/2026 | v.0.1 | 5:00 PM
 - This version/update is more QOL (quality of life)
