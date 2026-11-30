@@ -248,18 +248,6 @@ body.light-mode #container {
     flex-shrink: 0;
 }
 
-.correct {
-    background-color: #538d4e;
-}
-
-.present {
-    background-color: #b59f3b;
-}
-
-.absent {
-    background-color: #787c7e;
-}
-
 .rules-section table {
     width: 100%;
     border-collapse: collapse;
@@ -282,7 +270,19 @@ body.light-mode #container {
     flex-direction: column;
     align-items: center;
     gap: 20px;
-    padding: 20px; 
+    padding: 20px 0;
+    width: 100%;
+}
+
+.key.key-wide {
+    flex: 1.6 1 0;
+    font-size: 0.7rem;
+}
+
+@media (max-width: 480px) {
+    #container {
+        padding: 8px;
+    }
 }
 
 .game-board {
@@ -292,10 +292,11 @@ body.light-mode #container {
     gap: 5px;
 }
 
-.title {
+.tile {
     width: 55px;
     height: 55px;
     border: 2px solid #878a8c;
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -309,44 +310,154 @@ body.light-mode #container {
     flex-direction: column;
     gap: 8px;
     align-items: center;
+    width: 100%;
+    max-width: 500px;
 }
 
 .keyboard-row {
     display: flex;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
+    width: 100%;
 }
 
+/* Keys share the row width so all ten fit on a phone */
 .key {
-    min-width: 35px;
-    height: 45px;
-    padding: 5px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 50px;
+    padding: 0;
+    font-size: 0.9rem;
     border: none;
     border-radius: 5px;
-    background-color: #818384;
+    position: relative;
+    background-color: #6b6e70;
     color: white;
     font-weight: bold;
     cursor: pointer;
 }
 
 .key:hover {
-    background-color: #a0a0a0;
+    background-color: #55585a;
 }
-/* Wordle tile colors */
+/* Letter states. Each color gives white text at least 4.5:1 contrast, and each state also has a
+   mark (check, arrows, cross) so the meaning never depends on color alone. */
 .correct {
-    background-color: #538d4e;
-    border-color: #538d4e;
+    background-color: #2e7d32;
+    border-color: #2e7d32;
     color: white;
 }
 
 .present {
-    background-color: #b59f3b;
-    border-color: #b59f3b;
+    background-color: #8a6d00;
+    border-color: #8a6d00;
     color: white;
 }
 
 .absent {
-    background-color: #787c7e;
-    border-color: #787c7e;
+    background-color: #565a5c;
+    border-color: #565a5c;
     color: white;
+}
+
+.tile.correct::after,
+.tile.present::after,
+.tile.absent::after,
+.key.correct::after,
+.key.present::after,
+.key.absent::after {
+    position: absolute;
+    line-height: 1;
+    font-weight: normal;
+}
+
+.tile.correct::after, .key.correct::after { content: "\2713"; content: "\2713" / ""; }
+.tile.present::after, .key.present::after { content: "\2194"; content: "\2194" / ""; }
+.tile.absent::after, .key.absent::after { content: "\2715"; content: "\2715" / ""; }
+
+.tile::after {
+    right: 3px;
+    bottom: 3px;
+    font-size: 0.7rem;
+}
+
+.key::after {
+    top: 2px;
+    right: 3px;
+    font-size: 0.6rem;
+}
+
+/* Visually hidden text that screen readers still announce */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Light mode: unscored letters need dark text on the white page */
+body.light-mode .tile {
+    color: black;
+}
+body.light-mode .tile.correct,
+body.light-mode .tile.present,
+body.light-mode .tile.absent {
+    color: white;
+}
+body.light-mode .summary {
+    border-color: #1c741c;
+}
+
+/* Timer, points available and new-game control above the board */
+.game-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 24px;
+}
+
+.game-info button {
+    padding: 8px 16px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+/* Keyboard keys take the best state seen for that letter */
+.key.correct, .key.correct:hover {
+    background-color: #2e7d32;
+}
+.key.present, .key.present:hover {
+    background-color: #8a6d00;
+}
+.key.absent, .key.absent:hover {
+    background-color: #2b2b2d;
+}
+
+/* End-of-game summary */
+.summary {
+    border: 2px solid lime;
+    border-radius: 12px;
+    padding: 12px 20px;
+    min-width: 16rem;
+}
+
+.summary h2 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.summary dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 16px;
+}
+
+.summary dt {
+    font-weight: bold;
 }
