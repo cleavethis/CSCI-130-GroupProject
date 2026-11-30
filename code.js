@@ -5,11 +5,13 @@ let currentRow = 0;
 let currentCol = 0;
 let maxRows = 6;
 let maxCols = 5;
-let gameOver = false; 
-console.log(wordList);
+let gameOver = false;
 
-let answer = wordList[Math.floor(Math.random() * wordList.length)];
-console.log("Today's answer:", answer);
+// The word lists come from the server (js/api.js). Until they load, the player cannot type.
+let answers = [];
+let allowedWords = new Set();
+let answer = "";
+let wordsReady = false;
 
 const board = document.getElementById("board");
 const keyboard = document.getElementById("keyboard");
@@ -44,7 +46,7 @@ keys.forEach(function (row) {
 
 for (var x = 0; x < 30; x++) {
   var divHold = document.createElement("div");
-  divHold.classList.add("title");
+  divHold.classList.add("tile");
   board.appendChild(divHold);
 }
 
@@ -61,7 +63,7 @@ document.addEventListener("keydown", function (event) {
 
 // Function to add a letter to the board
 function addLetter(letter) {
-  if (gameOver) {
+  if (!wordsReady || gameOver) {
     return;
   }
   if (currentCol < maxCols) {
@@ -72,6 +74,9 @@ function addLetter(letter) {
 }
 // For the backspace in-case of typo
 function removeLetter() {
+  if (!wordsReady || gameOver) {
+    return;
+  }
   if (currentCol > 0) {
     currentCol--;
 
@@ -82,6 +87,9 @@ function removeLetter() {
 }
 // Function to submit the player's guess
 function submitGuess() {
+  if (!wordsReady || gameOver) {
+    return;
+  }
   if (currentCol !== maxCols) {
     console.log("Please enter five letters!");
     return;
@@ -96,7 +104,7 @@ function submitGuess() {
   }
 
   // Check whether the guess exists in our dictionary
-  if (!wordList.includes(guess)) {
+  if (!allowedWords.has(guess)) {
     console.log("Not a valid word!");
     return;
   }
@@ -105,8 +113,6 @@ function submitGuess() {
     console.log("Congratulations! You guessed the word!");
     return;
   }
-
-  console.log("Valid guess:", guess);
 
   let results = checkGuess(guess);
 
@@ -166,4 +172,35 @@ function checkGuess(guess) {
 
     return result;
 }
+
+// Picks a target word. Every answer is equally likely; repeats across games are allowed.
+function pickAnswer() {
+  return answers[Math.floor(Math.random() * answers.length)];
+}
+
+// Loads the word lists from the server, then lets the player start.
+// On failure the page shows the error and a Retry button instead of a broken board.
+async function loadWords() {
+  const message = document.getElementById("message");
+  const retryButton = document.getElementById("retryButton");
+
+  retryButton.hidden = true;
+  message.textContent = "Loading words...";
+
+  try {
+    const words = await fetchWords();
+    answers = words.answers;
+    allowedWords = words.allowed;
+    answer = pickAnswer();
+    wordsReady = true;
+    message.textContent = "Guess the five-letter word!";
+  } catch (error) {
+    wordsReady = false;
+    message.textContent = error.message;
+    retryButton.hidden = false;
+  }
+}
+
+document.getElementById("retryButton").addEventListener("click", loadWords);
+loadWords();
 
