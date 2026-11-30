@@ -1,0 +1,270 @@
+// Draws the game and handles input. The rules live in game.js; the server calls live in api.js.
+
+const KEY_ROWS = [
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+  ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "BACKSPACE"],
+];
+
+const INVALID_MESSAGES = {
+  too_short: "Not enough letters. Enter five letters.",
+  invalid_chars: "Guesses can only use the letters A to Z.",
+  not_in_list: "Not in the word list.",
+};
+
+// A key shows the best state seen for its letter: correct beats present beats absent.
+const STATE_RANK = { absent: 1, present: 2, correct: 3 };
+
+const boardElement = document.getElementById("board");
+const keyboardElement = document.getElementById("keyboard");
+const messageElement = document.getElementById("message");
+const retryButton = document.getElementById("retryButton");
+const newGameButton = document.getElementById("newGameButton");
+const timerElement = document.getElementById("timer");
+const scoreInfoElement = document.getElementById("scoreInfo");
+const scoreAvailableElement = document.getElementById("scoreAvailable");
+const summaryElement = document.getElementById("summary");
+
+let words = null; // { answers, allowed } from the server
+let game = null; // the Game in progress
+let currentGuess = ""; // letters typed in the active row
+let ready = false; // false while words are loading or failed to load
+let keyButtons = {}; // letter -> on-screen key button
+let keyStates = {}; // letter -> best state seen so far
+let timerStart = 0; // performance.now() when the board became playable
+let timerId = null; // setInterval handle for the on-screen clock
+
+function showMessage(text) {
+  messageElement.textContent = text;
+}
+
+function buildBoard() {
+  for (let i = 0; i < MAX_GUESSES * WORD_LENGTH; i++) {
+    const tile = document.createElement("div");
+    tile.classList.add("tile");
+    boardElement.appendChild(tile);
+  }
+}
+
+function buildKeyboard() {
+  KEY_ROWS.forEach(function (row) {
+    const rowElement = document.createElement("div");
+    rowElement.classList.add("keyboard-row");
+    row.forEach(function (key) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = key === "BACKSPACE" ? "\u232B" : key;
+      button.classList.add("key");
+      if (key.length > 1) {
+        button.classList.add("key-wide");
+        button.setAttribute("aria-label", key === "BACKSPACE" ? "Backspace" : "Enter");
+      }
+      if (key.length === 1) {
+        keyButtons[key] = button;
+      }
+      button.addEventListener("click", function (event) {
+        handleKey(key);
+        // After a mouse click, hand focus back so a later physical Enter submits the guess
+        // instead of pressing this key again. Keyboard activation (detail 0) keeps focus.
+        if (event.detail > 0) {
+          button.blur();
+        }
+      });
+      rowElement.appendChild(button);
+    });
+    keyboardElement.appendChild(rowElement);
+  });
+}
+
+function tileAt(row, col) {
+  return boardElement.children[row * WORD_LENGTH + col];
+}
+
+function clearBoard() {
+  Array.from(boardElement.children).forEach(function (tile) {
+    tile.textContent = "";
+    tile.className = "tile";
+  });
+}
+
+function paintRow(row, result) {
+  for (let col = 0; col < WORD_LENGTH; col++) {
+    tileAt(row, col).classList.add(result[col]);
+  }
+}
+
+function clearKeyColors() {
+  keyStates = {};
+  Object.values(keyButtons).forEach(function (button) {
+    button.className = "key";
+  });
+}
+
+// Updates the on-screen keys after a guess, never downgrading a letter's best state.
+function paintKeys(guess, result) {
+  for (let i = 0; i < WORD_LENGTH; i++) {
+    const letter = guess[i];
+    const state = result[i];
+    if (!keyStates[letter] || STATE_RANK[state] > STATE_RANK[keyStates[letter]]) {
+      keyStates[letter] = state;
+      keyButtons[letter].className = "key " + state;
+    }
+  }
+}
+
+// The game clock. It starts when a playable board is ready and stops when the game ends.
+function elapsedSeconds() {
+  return Math.round((performance.now() - timerStart) / 1000);
+}
+
+function startTimer() {
+  stopTimer();
+  timerStart = performance.now();
+  timerElement.textContent = formatDuration(0);
+  timerId = setInterval(function () {
+    timerElement.textContent = formatDuration(elapsedSeconds());
+  }, 250);
+}
+
+function stopTimer() {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+function showScoreAvailable() {
+  scoreAvailableElement.textContent = scoreForAttempt(game.attempts + 1);
+}
+
+// Starts a fresh game with a randomly chosen answer. Every answer is equally likely;
+// repeats across games are allowed.
+function startGame() {
+  const target = words.answers[Math.floor(Math.random() * words.answers.length)];
+  game = new Game(target, words.allowed);
+  currentGuess = "";
+  clearBoard();
+  clearKeyColors();
+  summaryElement.hidden = true;
+  scoreInfoElement.hidden = false;
+  showScoreAvailable();
+  newGameButton.disabled = false;
+  showMessage("Guess the five-letter word!");
+  startTimer();
+}
+
+// Handles one key from either keyboard: "A".."Z", "BACKSPACE" or "ENTER".
+function handleKey(key) {
+  if (!ready || !game || game.over) {
+    return;
+  }
+
+  if (key === "BACKSPACE") {
+    if (currentGuess.length > 0) {
+      currentGuess = currentGuess.slice(0, -1);
+      tileAt(game.attempts, currentGuess.length).textContent = "";
+    }
+  } else if (key === "ENTER") {
+    submitCurrentGuess();
+  } else if (currentGuess.length < WORD_LENGTH) {
+    tileAt(game.attempts, currentGuess.length).textContent = key;
+    currentGuess += key;
+  }
+}
+
+function submitCurrentGuess() {
+  const row = game.attempts;
+  const guess = currentGuess;
+  const outcome = game.submit(guess);
+
+  if (outcome.outcome === "invalid") {
+    showMessage(INVALID_MESSAGES[outcome.reason]);
+    return;
+  }
+
+  paintRow(row, outcome.result);
+  paintKeys(guess, outcome.result);
+  currentGuess = "";
+
+  if (outcome.outcome === "won") {
+    showMessage("You got it in " + outcome.attempt + (outcome.attempt === 1 ? " try!" : " tries!"));
+    finishGame(true, outcome);
+  } else if (outcome.outcome === "lost") {
+    showMessage("Out of tries. The word was " + game.reveal() + ".");
+    finishGame(false, outcome);
+  } else {
+    showScoreAvailable();
+    showMessage("Guess " + (outcome.attempt + 1) + " of " + MAX_GUESSES + ".");
+  }
+}
+
+// Stops the clock, shows the summary, and announces the result so later code
+// (saving the game for logged-in players) can listen for it.
+function finishGame(won, outcome) {
+  stopTimer();
+  const seconds = elapsedSeconds();
+  timerElement.textContent = formatDuration(seconds);
+  scoreInfoElement.hidden = true;
+
+  document.getElementById("summaryHeading").textContent = won ? "You won!" : "Game over";
+  document.getElementById("summaryWord").textContent = game.reveal();
+  document.getElementById("summaryResult").textContent = won
+    ? "Solved in " + outcome.attempt + (outcome.attempt === 1 ? " try" : " tries")
+    : "Not solved in " + MAX_GUESSES + " tries";
+  document.getElementById("summaryPoints").textContent = outcome.score;
+  document.getElementById("summaryTime").textContent = formatDuration(seconds);
+  summaryElement.hidden = false;
+
+  document.dispatchEvent(new CustomEvent("game:complete", {
+    detail: { won: won, attempts: outcome.attempt, score: outcome.score, durationSeconds: seconds },
+  }));
+}
+
+// Physical keyboard.
+document.addEventListener("keydown", function (event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
+  if (/^[a-zA-Z]$/.test(event.key)) {
+    handleKey(event.key.toUpperCase());
+  } else if (event.key === "Backspace") {
+    handleKey("BACKSPACE");
+  } else if (event.key === "Enter") {
+    // If a button has keyboard focus (for example Retry), Enter should activate that button.
+    if (event.target.closest && event.target.closest("button")) {
+      return;
+    }
+    handleKey("ENTER");
+  }
+});
+
+// Loads the word lists from the server, then starts a game.
+// On failure the page shows the error and a Retry button instead of a broken board.
+async function loadWords() {
+  retryButton.hidden = true;
+  showMessage("Loading words...");
+
+  try {
+    words = await fetchWords();
+    ready = true;
+    startGame();
+  } catch (error) {
+    ready = false;
+    newGameButton.disabled = true;
+    showMessage(error.message);
+    retryButton.hidden = false;
+  }
+}
+
+newGameButton.addEventListener("click", function () {
+  if (ready) {
+    startGame();
+  }
+  // Release focus so a later Enter submits a guess instead of starting another game.
+  newGameButton.blur();
+});
+
+retryButton.addEventListener("click", loadWords);
+buildBoard();
+buildKeyboard();
+loadWords();

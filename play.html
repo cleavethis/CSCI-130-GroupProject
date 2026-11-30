@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="styles.css">
     <script src="theme.js" defer></script>
     <script src="js/api.js" defer></script>
-    <script src="code.js" defer></script>
+    <script src="js/game.js" defer></script>
+    <script src="js/ui.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -27,11 +28,25 @@
     <main id="container">
         <div class="game-wrapper">
             <h1 class="page-title">Let's Play Wordle Clone!</h1>
+            <div class="game-info">
+                <p>Time: <span id="timer" role="timer">00:00:00</span></p>
+                <p id="scoreInfo">Points available: <span id="scoreAvailable">1024</span></p>
+                <button type="button" id="newGameButton" disabled>New game</button>
+            </div>
             <div id="board" class="game-board">
                 <!-- Game board will be generated here -->
             </div>
-            <p id="message">Loading words...</p>
+            <p id="message" role="status" aria-live="polite">Loading words...</p>
             <button type="button" id="retryButton" hidden>Retry</button>
+            <section id="summary" class="summary" aria-labelledby="summaryHeading" hidden>
+                <h2 id="summaryHeading">Game over</h2>
+                <dl>
+                    <dt>Word</dt><dd id="summaryWord"></dd>
+                    <dt>Result</dt><dd id="summaryResult"></dd>
+                    <dt>Points earned</dt><dd id="summaryPoints"></dd>
+                    <dt>Time</dt><dd id="summaryTime"></dd>
+                </dl>
+            </section>
             <div id="keyboard" class="keyboard">
                 <!-- On-screen keyboard will be generated here -->
             </div>

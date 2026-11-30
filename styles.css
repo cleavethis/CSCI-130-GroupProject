@@ -282,7 +282,19 @@ body.light-mode #container {
     flex-direction: column;
     align-items: center;
     gap: 20px;
-    padding: 20px; 
+    padding: 20px 0;
+    width: 100%;
+}
+
+.key.key-wide {
+    flex: 1.6 1 0;
+    font-size: 0.7rem;
+}
+
+@media (max-width: 480px) {
+    #container {
+        padding: 8px;
+    }
 }
 
 .game-board {
@@ -309,18 +321,24 @@ body.light-mode #container {
     flex-direction: column;
     gap: 8px;
     align-items: center;
+    width: 100%;
+    max-width: 500px;
 }
 
 .keyboard-row {
     display: flex;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
+    width: 100%;
 }
 
+/* Keys share the row width so all ten fit on a phone */
 .key {
-    min-width: 35px;
-    height: 45px;
-    padding: 5px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 50px;
+    padding: 0;
+    font-size: 0.9rem;
     border: none;
     border-radius: 5px;
     background-color: #818384;
@@ -349,4 +367,56 @@ body.light-mode #container {
     background-color: #787c7e;
     border-color: #787c7e;
     color: white;
+}
+
+/* Timer, points available and new-game control above the board */
+.game-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 24px;
+}
+
+.game-info button {
+    padding: 8px 16px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+/* Keyboard keys take the best state seen for that letter */
+.key.correct, .key.correct:hover {
+    background-color: #538d4e;
+    color: white;
+}
+.key.present, .key.present:hover {
+    background-color: #b59f3b;
+    color: white;
+}
+.key.absent, .key.absent:hover {
+    background-color: #3a3a3c;
+    color: white;
+}
+
+/* End-of-game summary */
+.summary {
+    border: 2px solid lime;
+    border-radius: 12px;
+    padding: 12px 20px;
+    min-width: 16rem;
+}
+
+.summary h2 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.summary dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 16px;
+}
+
+.summary dt {
+    font-weight: bold;
 }
