@@ -9,6 +9,18 @@ There is a required implementation for the project:
 References to go off by: 
 https://www.youtube.com/watch?v=j7OhcuZQ-q8 (Build a Wordle Clone using HTML, CSS, & Javascript!)
 
+## Setup (XAMPP / LAMP)
+
+Prerequisites: XAMPP (Apache, PHP 8+, MariaDB/MySQL).
+
+1. Start the servers: `sudo /opt/lampp/lampp start`
+2. Serve the project by linking it into htdocs (adjust the path to your clone):
+   `sudo ln -s /path/to/CSCI-130-GroupProject /opt/lampp/htdocs/130/groupProject`
+3. Copy `api/config.example.php` to `api/config.php` and fill in the database values (`api/config.php` is gitignored).
+4. Open http://localhost/130/groupProject/ and check http://localhost/130/groupProject/api/ping.php returns `{"ok":true,...}`.
+
+Database setup, API docs and tests will be added as those phases are built.
+
 10/22/2026 | v.0.1 | 5:00 PM
 - This version/update is more QOL (quality of life)
 - Added a pointer hover color in the index.html file before clicking any of the 4 buttons: play, rules, contact, leaderboard
