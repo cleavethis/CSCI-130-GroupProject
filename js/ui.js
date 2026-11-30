@@ -15,9 +15,17 @@ const INVALID_MESSAGES = {
 // A key shows the best state seen for its letter: correct beats present beats absent.
 const STATE_RANK = { absent: 1, present: 2, correct: 3 };
 
+// Spoken descriptions, so state is available to screen readers and never relies on color.
+const STATE_TEXT = {
+  correct: "correct",
+  present: "in the word, wrong place",
+  absent: "not in the word",
+};
+
 const boardElement = document.getElementById("board");
 const keyboardElement = document.getElementById("keyboard");
 const messageElement = document.getElementById("message");
+const announcerElement = document.getElementById("announcer");
 const retryButton = document.getElementById("retryButton");
 const newGameButton = document.getElementById("newGameButton");
 const timerElement = document.getElementById("timer");
@@ -42,6 +50,8 @@ function buildBoard() {
   for (let i = 0; i < MAX_GUESSES * WORD_LENGTH; i++) {
     const tile = document.createElement("div");
     tile.classList.add("tile");
+    tile.setAttribute("role", "img");
+    tile.setAttribute("aria-label", "empty");
     boardElement.appendChild(tile);
   }
 }
@@ -80,24 +90,39 @@ function tileAt(row, col) {
   return boardElement.children[row * WORD_LENGTH + col];
 }
 
+// Puts a letter (or nothing) in a tile and keeps its spoken label in step.
+function setTileLetter(row, col, letter) {
+  const tile = tileAt(row, col);
+  tile.textContent = letter;
+  tile.setAttribute("aria-label", letter === "" ? "empty" : letter);
+}
+
 function clearBoard() {
   Array.from(boardElement.children).forEach(function (tile) {
     tile.textContent = "";
     tile.className = "tile";
+    tile.setAttribute("aria-label", "empty");
   });
 }
 
-function paintRow(row, result) {
+function paintRow(row, guess, result) {
+  const spoken = [];
   for (let col = 0; col < WORD_LENGTH; col++) {
-    tileAt(row, col).classList.add(result[col]);
+    const tile = tileAt(row, col);
+    tile.classList.add(result[col]);
+    tile.setAttribute("aria-label", guess[col] + ", " + STATE_TEXT[result[col]]);
+    spoken.push(guess[col] + " " + STATE_TEXT[result[col]]);
   }
+  announcerElement.textContent = "Row " + (row + 1) + ": " + spoken.join(", ") + ".";
 }
 
 function clearKeyColors() {
   keyStates = {};
-  Object.values(keyButtons).forEach(function (button) {
-    button.className = "key";
+  Object.keys(keyButtons).forEach(function (letter) {
+    keyButtons[letter].className = "key";
+    keyButtons[letter].removeAttribute("aria-label");
   });
+  announcerElement.textContent = "";
 }
 
 // Updates the on-screen keys after a guess, never downgrading a letter's best state.
@@ -108,6 +133,7 @@ function paintKeys(guess, result) {
     if (!keyStates[letter] || STATE_RANK[state] > STATE_RANK[keyStates[letter]]) {
       keyStates[letter] = state;
       keyButtons[letter].className = "key " + state;
+      keyButtons[letter].setAttribute("aria-label", letter + ", " + STATE_TEXT[state]);
     }
   }
 }
@@ -162,12 +188,12 @@ function handleKey(key) {
   if (key === "BACKSPACE") {
     if (currentGuess.length > 0) {
       currentGuess = currentGuess.slice(0, -1);
-      tileAt(game.attempts, currentGuess.length).textContent = "";
+      setTileLetter(game.attempts, currentGuess.length, "");
     }
   } else if (key === "ENTER") {
     submitCurrentGuess();
   } else if (currentGuess.length < WORD_LENGTH) {
-    tileAt(game.attempts, currentGuess.length).textContent = key;
+    setTileLetter(game.attempts, currentGuess.length, key);
     currentGuess += key;
   }
 }
@@ -182,7 +208,7 @@ function submitCurrentGuess() {
     return;
   }
 
-  paintRow(row, outcome.result);
+  paintRow(row, guess, outcome.result);
   paintKeys(guess, outcome.result);
   currentGuess = "";
 

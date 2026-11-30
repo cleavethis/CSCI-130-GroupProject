@@ -248,18 +248,6 @@ body.light-mode #container {
     flex-shrink: 0;
 }
 
-.correct {
-    background-color: #538d4e;
-}
-
-.present {
-    background-color: #b59f3b;
-}
-
-.absent {
-    background-color: #787c7e;
-}
-
 .rules-section table {
     width: 100%;
     border-collapse: collapse;
@@ -308,6 +296,7 @@ body.light-mode #container {
     width: 55px;
     height: 55px;
     border: 2px solid #878a8c;
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -341,32 +330,87 @@ body.light-mode #container {
     font-size: 0.9rem;
     border: none;
     border-radius: 5px;
-    background-color: #818384;
+    position: relative;
+    background-color: #6b6e70;
     color: white;
     font-weight: bold;
     cursor: pointer;
 }
 
 .key:hover {
-    background-color: #a0a0a0;
+    background-color: #55585a;
 }
-/* Wordle tile colors */
+/* Letter states. Each color gives white text at least 4.5:1 contrast, and each state also has a
+   mark (check, arrows, cross) so the meaning never depends on color alone. */
 .correct {
-    background-color: #538d4e;
-    border-color: #538d4e;
+    background-color: #2e7d32;
+    border-color: #2e7d32;
     color: white;
 }
 
 .present {
-    background-color: #b59f3b;
-    border-color: #b59f3b;
+    background-color: #8a6d00;
+    border-color: #8a6d00;
     color: white;
 }
 
 .absent {
-    background-color: #787c7e;
-    border-color: #787c7e;
+    background-color: #565a5c;
+    border-color: #565a5c;
     color: white;
+}
+
+.tile.correct::after,
+.tile.present::after,
+.tile.absent::after,
+.key.correct::after,
+.key.present::after,
+.key.absent::after {
+    position: absolute;
+    line-height: 1;
+    font-weight: normal;
+}
+
+.tile.correct::after, .key.correct::after { content: "\2713"; content: "\2713" / ""; }
+.tile.present::after, .key.present::after { content: "\2194"; content: "\2194" / ""; }
+.tile.absent::after, .key.absent::after { content: "\2715"; content: "\2715" / ""; }
+
+.tile::after {
+    right: 3px;
+    bottom: 3px;
+    font-size: 0.7rem;
+}
+
+.key::after {
+    top: 2px;
+    right: 3px;
+    font-size: 0.6rem;
+}
+
+/* Visually hidden text that screen readers still announce */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Light mode: unscored letters need dark text on the white page */
+body.light-mode .tile {
+    color: black;
+}
+body.light-mode .tile.correct,
+body.light-mode .tile.present,
+body.light-mode .tile.absent {
+    color: white;
+}
+body.light-mode .summary {
+    border-color: #1c741c;
 }
 
 /* Timer, points available and new-game control above the board */
@@ -386,16 +430,13 @@ body.light-mode #container {
 
 /* Keyboard keys take the best state seen for that letter */
 .key.correct, .key.correct:hover {
-    background-color: #538d4e;
-    color: white;
+    background-color: #2e7d32;
 }
 .key.present, .key.present:hover {
-    background-color: #b59f3b;
-    color: white;
+    background-color: #8a6d00;
 }
 .key.absent, .key.absent:hover {
-    background-color: #3a3a3c;
-    color: white;
+    background-color: #2b2b2d;
 }
 
 /* End-of-game summary */

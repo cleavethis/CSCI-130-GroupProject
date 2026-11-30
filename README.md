@@ -30,7 +30,15 @@ Prerequisites: XAMPP (Apache, PHP 8+, MariaDB/MySQL).
 
 Word list sources, licenses and cleaning rules are in `db/data/README.md`.
 
-API docs and tests will be added as those phases are built.
+## Running the tests
+
+Game logic tests (scoring, letter evaluation, input validation, game states) use Node's built-in runner, so nothing needs installing:
+
+`node --test`
+
+Run it from the project root. It finds `tests/game.test.js`.
+
+API docs and the full test plan will be added as those phases are built.
 
 10/22/2026 | v.0.1 | 5:00 PM
 - This version/update is more QOL (quality of life)
