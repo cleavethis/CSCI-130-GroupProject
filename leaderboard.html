@@ -3,27 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leaderboard</title>
+    <title>Leaderboard - Wordle Clone</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="theme.js" defer></script>
 </head>
 <body>
-    <div class="header">
-        <h1 class="welcome">Leaderboard</h1>
-    </div>
-    <div id="container">
-        <!-- Leaderboard content goes here -->
-        <!-- Need a div class for the leaderboard items like:
-         div class="leaderboard-item" and then inside that div, 
-         have the following information: 
-         Player(username), 
-         Score (integer points), 
-         Games Played (integer), 
-         Total time (ex: 1h 30m 45s), 
-         Completed Games (integer)
-The default ordering should be score descending. Recommended tie-breakers are completed games
-descending, total time ascending, then username ascending. Pagination is recommended for large datasets
-but is not required unless specified by the instructor -->
-    </div>
-    <script src="code.js"></script>
+    <header class="site-header">
+        <a class="site-title" href="index.html">Wordle Clone</a>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="play.html">Play</a></li>
+                <li><a href="rules.html">Rules</a></li>
+                <li><a href="contact.html">Creator</a></li>
+                <li><a href="leaderboard.html" aria-current="page">Leaderboard</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+        <button type="button" id="toggleModeButton">Toggle Light/Dark Mode</button>
+    </header>
+    <main id="container">
+        <div class="leaderboard-panel">
+            <h1 class="page-title">Leaderboard</h1>
+            <p class="page-intro">The sortable player table will appear here.</p>
+            <!-- Phase 6: sortable table with columns
+                 Player (username), Score (integer points), Games Played (integer),
+                 Total time (HH:MM:SS), Completed Games (integer).
+                 Default order: score descending; tie-breakers: completed games descending,
+                 total time ascending, then username ascending. -->
+        </div>
+    </main>
+    <footer class="site-footer">
+        <p>CSCI 130 Web Programming &middot; Fall 2026 &middot; Wordle Web Application</p>
+    </footer>
 </body>
 </html>

@@ -3,26 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wordle Clone</title>
+    <title>Home - Wordle Clone</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="theme.js" defer></script>
 </head>
 <body>
-    <div class="header">
-        <h1 class="welcome">CSCI-130 Project - Wordle</h1>
-        <button id="toggleModeButton">Toggle Light/Dark Mode</button>
-    </div>
-    <div id="container">
-        <div class="menu-wrapper">
-            <div class="main-menu">
-                <div class="play-button"><a href="play.html">Play</a></div>
-                <div class="rules-button"><a href="rules.html">Rules</a></div>
-                <div class="contact-button"><a href="contact.html">Contact</a></div>
-                <div class="leaderboard-button"><a href="leaderboard.html">Leaderboard</a></div>
-
-            </div>
+    <header class="site-header">
+        <a class="site-title" href="index.html">Wordle Clone</a>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                <li><a href="index.html" aria-current="page">Home</a></li>
+                <li><a href="play.html">Play</a></li>
+                <li><a href="rules.html">Rules</a></li>
+                <li><a href="contact.html">Creator</a></li>
+                <li><a href="leaderboard.html">Leaderboard</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+        <button type="button" id="toggleModeButton">Toggle Light/Dark Mode</button>
+    </header>
+    <main id="container">
+        <div class="home-content">
+            <h1 class="page-title">CSCI-130 Project - Wordle</h1>
+            <p class="page-intro">
+                Guess the hidden five-letter word in six tries. Play as a guest, or create an account
+                to save your score and climb the leaderboard.
+            </p>
+            <a class="play-cta" href="play.html">Play</a>
         </div>
-    </div>
-    
-    <script src="code.js"></script>
+    </main>
+    <footer class="site-footer">
+        <p>CSCI 130 Web Programming &middot; Fall 2026 &middot; Wordle Web Application</p>
+    </footer>
 </body>
 </html>
