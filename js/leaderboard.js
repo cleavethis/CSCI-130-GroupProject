@@ -1,4 +1,5 @@
 // Temporary player data for testing
+/*
 const players = [
     {
         username: "Alex",
@@ -22,10 +23,33 @@ const players = [
         completedGames: 6
     }
 ];
+*/
 
 // Default sorting
 let currentSort = "score";
 let sortDirection = "desc";
+let players = [];
+
+// Fetch leaderboard data from the server
+async function loadLeaderboard() {
+    const message = document.getElementById("leaderboardMessage");
+
+    try {
+        const response = await fetch("api/leaderboard.php");
+
+        if (!response.ok) {
+            throw new Error("Unable to load leaderboard.");
+        }
+
+        players = await response.json();
+
+        displayPlayers(players);
+
+    } catch (error) {
+        message.textContent = "Could not load leaderboard data.";
+        console.error(error);
+    }
+}
 
 //display the players on the leaderboard
 function displayPlayers(playerList) {
@@ -77,27 +101,23 @@ function sortPlayers(sortBy) {
     }
 
     const sortedPlayers = [...players].sort((a, b) => {
-        let result = 0;
+        let result;
 
         if (typeof a[sortBy] === "string") {
             result = a[sortBy].localeCompare(b[sortBy]);
         } else {
-            result = a[sortBy] - b[sortBy];
+            result = Number(a[sortBy]) - Number(b[sortBy]);
         }
 
         if (sortDirection === "desc") {
             result *= -1;
         }
 
-        if (result !== 0) return result;
-
-        // Apply default tie-breakers
-        return (
+        return result ||
             b.score - a.score ||
             b.completedGames - a.completedGames ||
             a.totalTime - b.totalTime ||
-            a.username.localeCompare(b.username)
-        );
+            a.username.localeCompare(b.username);
     });
 
     // Update sorting indicators
@@ -111,7 +131,6 @@ function sortPlayers(sortBy) {
         };
 
         const column = button.dataset.sort;
-
         button.textContent = labels[column];
 
         if (column === currentSort) {
@@ -129,11 +148,4 @@ document.querySelectorAll("[data-sort]").forEach(button => {
 });
 
 // Display leaderboard using default sorting rules
-displayPlayers(
-    [...players].sort((a, b) =>
-        b.score - a.score ||
-        b.completedGames - a.completedGames ||
-        a.totalTime - b.totalTime ||
-        a.username.localeCompare(b.username)
-    )
-);
+loadLeaderboard();
