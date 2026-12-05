@@ -79,49 +79,24 @@ API docs and the full test plan will be added as those phases are built.
 - can sort through leaderboards by clicking the heading of each one
 - Done QA and is running fine troubleshoot some things and seems right
 - Below is the QA testing results:
-QA Testing
+## QA Testing
 
-The following leaderboard tests have been performed:
+The leaderboard was tested to verify that its features work correctly, the interface is usable, and errors are handled appropriately.
 
-Test
+| Test | Expected Result | Status |
+|---|---|---|
+| Empty Leaderboard | Displays a message when no players exist. | Passed |
+| API Response | Returns valid JSON data. | Passed |
+| Sorting Controls | All five column headings respond to clicks and sort the leaderboard. | Passed |
+| Mobile Layout | The leaderboard table remains usable on smaller screens. | Passed |
+| Keyboard Accessibility | Sorting buttons can be navigated to and activated using the keyboard. | Passed |
+| API Error Handling | Displays an error message when the API is unavailable. | Passed |
 
-Expected Result
+### Pending QA Tests
 
-Result
+The following tests require registered player accounts and saved game results:
 
-Empty leaderboard
-
-Displays a message when no players exist
-
-Passed
-
-API response
-
-Returns valid JSON
-
-Passed
-
-Sorting controls
-
-All five column headings respond to clicks
-
-Passed
-
-Mobile layout
-
-Table remains usable on smaller screens
-
-Passed
-
-Keyboard accessibility
-
-Sorting buttons can be activated using the keyboard
-
-Passed
-
-API error handling
-
-Displays an error message when the API is unavailable
-
-Passed
-
+- Verify that player information displays correctly.
+- Verify player scores and game statistics.
+- Verify total completion time.
+- Verify sorting using actual player records.
