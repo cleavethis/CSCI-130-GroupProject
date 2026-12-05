@@ -6,6 +6,7 @@
     <title>Login and Registration - Wordle Clone</title>
     <link rel="stylesheet" href="styles.css">
     <script src="theme.js" defer></script>
+    <script src="js/auth.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -25,26 +26,39 @@
     <main id="container">
         <div class="login-panel">
             <h1 class="page-title">Login or Register</h1>
-            <p class="page-intro">
-                Accounts are not connected yet. Once the server is built (Phase 4) you will be able to
-                log in here to save your results.
+            <p class="page-intro" id="pageIntro">
+                Log in to save your scores and appear on the leaderboard, or create a new account.
+                You can still play as a guest without one.
             </p>
-            <!-- Phase 4: auth.js will enable this form and call /api/auth/login and /api/auth/register. -->
-            <form id="authForm" method="post" action="login.html">
+            <form id="authForm" method="post" action="login.html" novalidate>
                 <div class="form-field">
                     <label for="username">Username</label>
-                    <input type="text" id="username" name="username" autocomplete="username" disabled>
+                    <input type="text" id="username" name="username" autocomplete="username"
+                           maxlength="20" required aria-describedby="usernameHint usernameError">
+                    <small id="usernameHint">3-20 letters, numbers or underscores.</small>
+                    <span id="usernameError" class="field-error"></span>
                 </div>
                 <div class="form-field">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" autocomplete="current-password" disabled>
+                    <input type="password" id="password" name="password" autocomplete="current-password"
+                           maxlength="72" required aria-describedby="passwordHint passwordError">
+                    <small id="passwordHint">At least 8 characters (new accounts).</small>
+                    <span id="passwordError" class="field-error"></span>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" id="loginButton" disabled>Log in</button>
-                    <button type="button" id="registerButton" disabled>Create account</button>
+                    <button type="submit" id="loginButton">Log in</button>
+                    <button type="button" id="registerButton">Create account</button>
                 </div>
                 <p id="authStatus" role="status" aria-live="polite"></p>
             </form>
+            <section id="loggedInPanel" hidden tabindex="-1">
+                <h2>You are logged in</h2>
+                <p>Signed in as <strong id="loggedInName"></strong>. Your finished games will be saved.</p>
+                <div class="form-actions">
+                    <a class="button-link" href="play.html">Play</a>
+                    <button type="button" id="logoutButton">Log out</button>
+                </div>
+            </section>
         </div>
     </main>
     <footer class="site-footer">
