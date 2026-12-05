@@ -127,11 +127,74 @@ body.light-mode #container {
     max-width: 42rem;
 }
 
-.login-panel,
-.leaderboard-panel {
+.login-panel {
     width: 100%;
     max-width: 28rem;
 }
+/* Leaderboard table and form */
+.leaderboard-panel {
+    width: 100%;
+    max-width: 65rem;
+    padding: 20px;
+}
+.leaderboard-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 24px;
+}
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+    color:white;
+}
+.leaderboard-table th,
+.leaderboard-table td {
+    border: 1px solid #878a8c;
+    padding: 12px;
+    text-align: center;
+}
+#leaderboardTable th {
+    background-color: rgb(28, 116, 28);
+    color: white;
+}
+#leaderboardTable th button {
+    background: none;
+    border: none;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    padding: 4px;
+}
+
+#leaderboardTable th button:hover {
+    text-decoration: underline;
+}
+#leaderboardTable tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+#leaderboardTable tbody tr:hover {
+    background-color: #3a3a3a;
+}
+body.light-mode #leaderboardTable {
+    color: black;
+}
+
+body.light-mode #leaderboardTable tbody tr:nth-child(even) {
+    background-color: #eeeeee;
+}
+
+body.light-mode #leaderboardTable tbody tr:hover {
+    background-color: #dddddd;
+}
+
+#leaderboardMessage {
+    text-align: center;
+    margin-top: 20px;
+}
+/* end of leaderboard table and form */
 
 .form-field {
     display: flex;

@@ -25,16 +25,39 @@
     <main id="container">
         <div class="leaderboard-panel">
             <h1 class="page-title">Leaderboard</h1>
-            <p class="page-intro">The sortable player table will appear here.</p>
-            <!-- Phase 6: sortable table with columns
-                 Player (username), Score (integer points), Games Played (integer),
-                 Total time (HH:MM:SS), Completed Games (integer).
-                 Default order: score descending; tie-breakers: completed games descending,
-                 total time ascending, then username ascending. -->
+            <p class="page-intro">The sortable player table will appear here. <br> (Click on column headers to sort)</p>
+            <div id ="leaderboardMessage" role="status" aria-live="polite">Loading leaderboard...</div>
+            <div class="leaderboard-table-wrapper">
+                <table id="leaderboardTable" class="leaderboard-table" aria-label="Leaderboard Table">
+                    <thead>
+                        <tr>
+                            <th scope="col">
+                                <button type="button" data-sort="username">Player</button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="score">Score</button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="gamesPlayed">Games Played</button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="totalTime">Total Time</button>
+                            </th>
+                            <th scope="col">
+                                <button type="button" data-sort="completedGames">Completed Games</button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Leaderboard rows will be generated here -->
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
     <footer class="site-footer">
         <p>CSCI 130 Web Programming &middot; Fall 2026 &middot; Wordle Web Application</p>
     </footer>
+    <script src="js/leaderboard.js" defer></script>
 </body>
 </html>
