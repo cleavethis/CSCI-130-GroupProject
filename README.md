@@ -71,3 +71,57 @@ API docs and the full test plan will be added as those phases are built.
 - Correct-answer detection.
 - Green, yellow, and gray letter feedback.
 - Repeated-letter evaluation using letter counts.
+
+12/5/2026 
+- Leaderboard section completed 
+- Connected with the MySQL databased 
+- displays: player name, score, games played, total time, completed games
+- can sort through leaderboards by clicking the heading of each one
+- Done QA and is running fine troubleshoot some things and seems right
+- Below is the QA testing results:
+QA Testing
+
+The following leaderboard tests have been performed:
+
+Test
+
+Expected Result
+
+Result
+
+Empty leaderboard
+
+Displays a message when no players exist
+
+Passed
+
+API response
+
+Returns valid JSON
+
+Passed
+
+Sorting controls
+
+All five column headings respond to clicks
+
+Passed
+
+Mobile layout
+
+Table remains usable on smaller screens
+
+Passed
+
+Keyboard accessibility
+
+Sorting buttons can be activated using the keyboard
+
+Passed
+
+API error handling
+
+Displays an error message when the API is unavailable
+
+Passed
+
