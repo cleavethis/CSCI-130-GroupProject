@@ -68,13 +68,18 @@ function displayPlayers(playerList) {
     playerList.forEach(player => {
         const row = document.createElement("tr");
 
-        row.innerHTML = `
-            <td>${player.username}</td>
-            <td>${player.score}</td>
-            <td>${player.gamesPlayed}</td>
-            <td>${formatTime(player.totalTime)}</td>
-            <td>${player.completedGames}</td>
-        `;
+        // textContent (not innerHTML) so a username can never inject markup
+        [
+            player.username,
+            player.score,
+            player.gamesPlayed,
+            formatTime(player.totalTime),
+            player.completedGames
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
 
         leaderboardBody.appendChild(row);
     });
@@ -120,26 +125,34 @@ function sortPlayers(sortBy) {
             a.username.localeCompare(b.username);
     });
 
-    // Update sorting indicators
-    document.querySelectorAll("[data-sort]").forEach(button => {
-        const labels = {
-            username: "Player",
-            score: "Score",
-            gamesPlayed: "Games Played",
-            totalTime: "Total Time",
-            completedGames: "Completed Games"
-        };
+    updateSortIndicators();
 
+    displayPlayers(sortedPlayers);
+}
+// Show the active column (arrow text) and expose it to screen readers (aria-sort)
+function updateSortIndicators() {
+    const labels = {
+        username: "Player",
+        score: "Score",
+        gamesPlayed: "Games Played",
+        totalTime: "Total Time",
+        completedGames: "Completed Games"
+    };
+
+    document.querySelectorAll("[data-sort]").forEach(button => {
         const column = button.dataset.sort;
+        const header = button.closest("th");
         button.textContent = labels[column];
 
         if (column === currentSort) {
             button.textContent += sortDirection === "asc" ? " ▲" : " ▼";
+            header.setAttribute("aria-sort", sortDirection === "asc" ? "ascending" : "descending");
+        } else {
+            header.removeAttribute("aria-sort");
         }
     });
-
-    displayPlayers(sortedPlayers);
 }
+
 // Connect sorting buttons
 document.querySelectorAll("[data-sort]").forEach(button => {
     button.addEventListener("click", () => {
@@ -148,4 +161,5 @@ document.querySelectorAll("[data-sort]").forEach(button => {
 });
 
 // Display leaderboard using default sorting rules
+updateSortIndicators();
 loadLeaderboard();
