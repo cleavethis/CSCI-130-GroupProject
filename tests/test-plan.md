@@ -51,7 +51,7 @@ Remove them before a demo.
 | | Malformed response | Browser: not JSON, wrong shape, empty lists and lists with only invalid words are all refused with a message and Retry (`resilience-words-malformed.png`); Retry recovers once the server is back | Pass |
 | | Server unavailable while saving | Browser: start request blocked, the game is still playable and the player is told it was not saved; completion answered with 500, the player is told it could not be saved (`resilience-save-failed.png`) | Pass |
 | | Leaderboard unavailable | Browser: see Leaderboard above | Pass |
-| | Database error handled safely | Not run yet. Code review: every endpoint catches database exceptions, logs the details on the server and returns a generic JSON error with status 500 | **Pending** |
+| | Database error handled safely | Run 2026-12-06: with the database connection broken (wrong password for the app account, `api/config.php` restored afterwards and checked byte-for-byte), every database endpoint answered **500 with a short generic JSON error** and no SQL text, file path, password or stack trace: words, leaderboard, register, login, `/api/me` (with a valid session), game start and game complete. `ping.php`, which does not use the database, stayed 200. The real error (`SQLSTATE[HY000] [1045] Access denied`) appears only in the server's PHP error log, not in the response. In the browser the play page shows "The word list is unavailable right now" with a Retry button, and the leaderboard shows "Could not load leaderboard data." (`resilience-database-error-play.png`, `resilience-database-error-leaderboard.png`). Both endpoints worked again as soon as the config was restored. | Pass |
 
 ## Other requirements checked
 
@@ -68,7 +68,9 @@ Remove them before a demo.
 
 ## Known gaps
 
-- **Database failure** (MySQL stopped or `api/config.php` wrong) has not been exercised against the running server.
+- **Database failure** was tested by breaking the login for the database account, not by stopping the MySQL server or
+  breaking the schema. A stopped server also fails at connection time and takes the same code path, but that exact
+  case was not run. `api/leaderboard.php` does not write its error to the server log (the other endpoints do).
 - **Color contrast** was measured for text only, by a one-off script that is not kept in the repo. Hover colors, disabled
   buttons (exempt from the rule), placeholder text and the 1 px tile and table borders were not measured.
 - **Screen reader** behavior (live regions, labels) is set up in the markup but was not tried with a screen reader.
