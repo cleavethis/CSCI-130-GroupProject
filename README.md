@@ -1,13 +1,27 @@
-This README.md file is a Gruop project creating our own version of wordle for our class in CSCI130. This Wordle project has multiple layers containing multiple files
-There is a required implementation for the project:
-  Client: HTML, CSS, and JavaScript Wordle Interface and game logic
-  Server: Word dataset API, authentication, statistics, and leaderboard enpoints
-  Database: Users, game sessions, and persistant player statistics
-  Pages: Home, rules, creator, game, login, or registration, and leaderboard
-  Core Limit: Six Guesses for each five-letter target word
+# Wordle Web App
 
-References to go off by: 
-https://www.youtube.com/watch?v=j7OhcuZQ-q8 (Build a Wordle Clone using HTML, CSS, & Javascript!)
+A group project for CSCI 130 (Fall 2026): our own version of Wordle with accounts, saved games, per-player statistics and a sortable leaderboard.
+
+- **Client:** HTML, CSS and JavaScript Wordle interface and game logic
+- **Server:** PHP API for the word dataset, authentication, statistics and the leaderboard
+- **Database:** MySQL/MariaDB with users, game sessions and persistent player statistics
+- **Pages:** Home, Rules, Creator, Play, Login/Register and Leaderboard
+- **Core rule:** six guesses for each five-letter target word
+
+## Documentation
+
+- [API documentation](docs/api.md): every endpoint with method, access, request, response and status codes
+- [Database schema](db/schema.sql) (tables `users`, `games`, `words`)
+- [Word dataset sources, licenses and cleaning rules](db/data/README.md)
+
+## Credits and references
+
+- The first playable version (v0.25: board, keyboard and letter feedback) was built following the tutorial
+  [Build a Wordle Clone using HTML, CSS, & Javascript!](https://www.youtube.com/watch?v=j7OhcuZQ-q8).
+- The game logic was then rewritten by the team: `js/game.js` (pure logic: three-pass letter evaluation, scoring,
+  validation, game state) and `js/ui.js` (page behavior), with unit tests. The server, database, accounts, saved games,
+  statistics and leaderboard are our own work.
+- Word lists: ENABLE and `popular.txt` (see the dataset README above for the citation).
 
 ## Setup (XAMPP / LAMP)
 
@@ -16,7 +30,9 @@ Prerequisites: XAMPP (Apache, PHP 8+, MariaDB/MySQL).
 1. Start the servers: `sudo /opt/lampp/lampp start`
 2. Serve the project by linking it into htdocs (adjust the path to your clone):
    `sudo ln -s /path/to/CSCI-130-GroupProject /opt/lampp/htdocs/130/groupProject`
-3. Copy `api/config.example.php` to `api/config.php` and fill in the database values (`api/config.php` is gitignored).
+3. Copy `api/config.example.php` to `api/config.php` and fill in the settings (`api/config.php` is gitignored, so real credentials are never committed). The file holds PHP constants, not environment variables:
+   - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: where the database is and the account the API uses (the defaults match the account that `db/schema.sql` creates)
+   - `MAX_DURATION`: the longest game length in seconds that the server accepts when a game is completed (default 3600)
 4. Open http://localhost/130/groupProject/ and check http://localhost/130/groupProject/api/ping.php returns `{"ok":true,...}`.
 
 ## Database setup
@@ -33,15 +49,13 @@ Word list sources, licenses and cleaning rules are in `db/data/README.md`.
 Optional: add demo players and games so the leaderboard has data (`--clear` removes them again):
 `/opt/lampp/bin/php db/seed_demo_players.php`
 
-Leaderboard work (Phase 6) is described step by step in `docs/phase-6-leaderboard.md`.
-
 ## Running the tests
 
 Game logic tests (scoring, letter evaluation, input validation, game states) use Node's built-in runner, so nothing needs installing:
 
-`node --test`
+`node --test tests/game.test.js`
 
-Run it from the project root. It finds `tests/game.test.js`.
+Run it from the project root. (Plain `node --test` runs every test file, including the API ones below, which need the server.)
 
 API tests (accounts, saved games, scoring, abuse cases) need Apache and MySQL running with the database set up:
 
@@ -51,7 +65,7 @@ Leaderboard tests (sorting by every column in both directions, numeric time sort
 
 `node --test tests/leaderboard.test.js`
 
-API docs and the full test plan will be added as those phases are built.
+API documentation is in `docs/api.md`. The full test plan will be added in Phase 7.
 
 10/22/2026 | v.0.1 | 5:00 PM
 - This version/update is more QOL (quality of life)
@@ -78,7 +92,7 @@ API docs and the full test plan will be added as those phases are built.
 - Letter entry and Backspace functionality.
 - Enter key to submit guesses.
 - Light and dark mode toggle.
-- Separate JavaScript dictionary file (words.js).
+- Separate JavaScript dictionary file (`words.js`; since replaced by the server word API, `GET /api/words.php`).
 - Five-letter word validation.
 - Random selection of a hidden target word.
 - Correct-answer detection.
