@@ -32,7 +32,13 @@ try {
     ";
 
     $stmt = db()->query($sql);
-    $players = $stmt->fetchAll();
+    $players = array_map(fn($p) => [
+        'username' => $p['username'],
+        'score' => (int) $p['score'],
+        'gamesPlayed' => (int) $p['gamesPlayed'],
+        'totalTime' => (int) $p['totalTime'],
+        'completedGames' => (int) $p['completedGames'],
+    ], $stmt->fetchAll());
 
     send_json($players);
 

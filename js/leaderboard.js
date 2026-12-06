@@ -103,7 +103,7 @@ function sortPlayers(sortBy) {
     const sortedPlayers = [...players].sort((a, b) => {
         let result;
 
-        if (typeof a[sortBy] === "string") {
+        if (sortBy === "username") {
             result = a[sortBy].localeCompare(b[sortBy]);
         } else {
             result = Number(a[sortBy]) - Number(b[sortBy]);
