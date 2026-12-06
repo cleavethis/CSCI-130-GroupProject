@@ -34,6 +34,17 @@
                 <p id="scoreInfo">Points available: <span id="scoreAvailable">1024</span></p>
                 <button type="button" id="newGameButton" disabled>New game</button>
             </div>
+            <section id="stats" class="stats" aria-labelledby="statsHeading" hidden>
+                <h2 id="statsHeading">Your stats</h2>
+                <dl>
+                    <dt>Cumulative score</dt><dd id="statScore">0</dd>
+                    <dt>Games played</dt><dd id="statPlayed">0</dd>
+                    <dt>Games won</dt><dd id="statWon">0</dd>
+                    <dt>Completed games</dt><dd id="statCompleted">0</dd>
+                    <dt>Total time</dt><dd id="statTime">00:00:00</dd>
+                </dl>
+            </section>
+            <p id="saveStatus" class="save-status" role="status" aria-live="polite"></p>
             <div id="board" class="game-board">
                 <!-- Game board will be generated here -->
             </div>

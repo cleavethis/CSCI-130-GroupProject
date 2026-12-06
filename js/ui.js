@@ -32,6 +32,8 @@ const timerElement = document.getElementById("timer");
 const scoreInfoElement = document.getElementById("scoreInfo");
 const scoreAvailableElement = document.getElementById("scoreAvailable");
 const summaryElement = document.getElementById("summary");
+const statsElement = document.getElementById("stats");
+const saveStatusElement = document.getElementById("saveStatus");
 
 let words = null; // { answers, allowed } from the server
 let game = null; // the Game in progress
@@ -41,6 +43,23 @@ let keyButtons = {}; // letter -> on-screen key button
 let keyStates = {}; // letter -> best state seen so far
 let timerStart = 0; // performance.now() when the board became playable
 let timerId = null; // setInterval handle for the on-screen clock
+let statsVersion = 0;
+let account = null; // { user, stats } for a logged-in player, null for guests
+let savedGame = null; // promise of the server game id for the game in progress (resolves null if unsaved)
+
+// Shows the logged-in player's four required statistics; guests see nothing.
+function renderStats(stats) {
+  if (!stats) {
+    statsElement.hidden = true;
+    return;
+  }
+  document.getElementById("statScore").textContent = stats.score;
+  document.getElementById("statPlayed").textContent = stats.games_played;
+  document.getElementById("statWon").textContent = stats.games_won;
+  document.getElementById("statCompleted").textContent = stats.completed_games;
+  document.getElementById("statTime").textContent = formatDuration(stats.total_time);
+  statsElement.hidden = false;
+}
 
 function showMessage(text) {
   messageElement.textContent = text;
@@ -177,6 +196,22 @@ function startGame() {
   newGameButton.disabled = false;
   showMessage("Guess the five-letter word!");
   startTimer();
+  saveStatusElement.textContent = "";
+  // Logged-in players get a saved game on the server; guests play locally without saving.
+  savedGame = account ? startSavedGame() : null;
+  if (savedGame) {
+    savedGame.then(refreshStats);
+  }
+}
+
+// Reloads the player's stats from the server so the panel matches the saved games.
+async function refreshStats() {
+  const version = ++statsVersion;
+  const fresh = await fetchAccount();
+  if (fresh && version === statsVersion) {
+    account = fresh;
+    renderStats(fresh.stats);
+  }
 }
 
 // Handles one key from either keyboard: "A".."Z", "BACKSPACE" or "ENTER".
@@ -244,6 +279,31 @@ function finishGame(won, outcome) {
   document.dispatchEvent(new CustomEvent("game:complete", {
     detail: { won: won, attempts: outcome.attempt, score: outcome.score, durationSeconds: seconds },
   }));
+  saveFinishedGame(won, outcome.attempt, seconds);
+}
+
+// Sends the result of a saved game to the server and refreshes the stats from its answer.
+async function saveFinishedGame(won, attempts, seconds) {
+  if (!savedGame) {
+    return;
+  }
+  const pending = savedGame;
+  savedGame = null; // cleared first so a quick "New game" is not affected by this save
+  const gameId = await pending;
+  if (gameId === null) {
+    saveStatusElement.textContent = "This game could not be saved, so it will not count toward your stats.";
+    return;
+  }
+  try {
+    const data = await completeSavedGame(gameId, won, attempts, seconds);
+    statsVersion++;
+    account.stats = data.stats;
+    renderStats(data.stats);
+    saveStatusElement.textContent =
+      "Game saved. Cumulative score " + data.stats.score + ", games played " + data.stats.games_played + ".";
+  } catch (error) {
+    saveStatusElement.textContent = error.message;
+  }
 }
 
 // Physical keyboard.
@@ -272,6 +332,8 @@ async function loadWords() {
 
   try {
     words = await fetchWords();
+    account = await fetchAccount();
+    renderStats(account && account.stats);
     ready = true;
     startGame();
   } catch (error) {
