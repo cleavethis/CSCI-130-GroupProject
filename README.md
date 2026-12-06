@@ -11,7 +11,7 @@ A group project for CSCI 130 (Fall 2026): our own version of Wordle with account
 ## Documentation
 
 - [API documentation](docs/api.md): every endpoint with method, access, request, response and status codes
-- [Database schema](db/schema.sql) (tables `users`, `games`, `words`)
+- [Database design](docs/database.md): ER diagram, tables, how statistics are calculated, duplicate protection (the SQL is in [`db/schema.sql`](db/schema.sql))
 - [Word dataset sources, licenses and cleaning rules](db/data/README.md)
 
 ## Credits and references
