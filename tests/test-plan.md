@@ -62,13 +62,14 @@ Remove them before a demo.
 | Target word not in the visible page before the game ends | Browser: the page text does not contain the answer during a game | Pass |
 | Only letters are accepted and the end state locks input | Browser, both keyboards | Pass |
 | No horizontal scrolling at 360 px and 1280 px, light and dark theme, on all six pages | Browser (24 checks; screenshots of the play and leaderboard pages in `tests/screenshots/`) | Pass |
+| Text color contrast (WCAG AA: 4.5:1, or 3:1 for large text) in both themes | A one-off script in headless Chrome measured the rendered text color against its real background for every visible piece of text (3,092 elements) on all six pages, in the dark and light theme, including the login error state, tiles and keys in the correct, present and absent states, and the end-of-game summary. First run: 2 failures (the Rules page scoring table headers in the light theme were black on dark green, 3.56:1). Fixed in `styles.css` (white text, 5.9:1). Re-run: 0 failures; the lowest ratio is 3.95:1 on a large heading (needs 3:1). Letter state colors with white text: correct 5.13:1, present 4.92:1, absent 6.97:1. The focus ring is 3.4:1 against black and 6.2:1 against white. | Pass |
 | Sorting headers reachable and usable with the keyboard, with visible focus | Browser: Tab reaches each header, `:focus-visible` is true, Enter and Space sort | Pass |
 | No uncaught JavaScript errors | Browser run | Pass |
 
 ## Known gaps
 
 - **Database failure** (MySQL stopped or `api/config.php` wrong) has not been exercised against the running server.
-- **Color contrast** is not measured by a tool. State colors were chosen at 4.5:1 or better (Phase 3) and the pages were
-  inspected in both themes in the screenshots, but there is no automated contrast check.
+- **Color contrast** was measured for text only, by a one-off script that is not kept in the repo. Hover colors, disabled
+  buttons (exempt from the rule), placeholder text and the 1 px tile and table borders were not measured.
 - **Screen reader** behavior (live regions, labels) is set up in the markup but was not tried with a screen reader.
 - The browser checks used Chrome only, and are not repeatable from the repo.

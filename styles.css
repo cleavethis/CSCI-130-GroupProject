@@ -326,6 +326,7 @@ body.light-mode #leaderboardTable tbody tr:hover {
 
 .rules-section th {
     background-color: rgb(28, 116, 28);
+    color: white; /* white on this green is about 6:1; the light theme's black text was only 3.6:1 */
 }
 
 .game-wrapper {
