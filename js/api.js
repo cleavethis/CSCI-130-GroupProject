@@ -58,3 +58,55 @@ async function fetchWords() {
 
   return { answers: answers, allowed: allowed };
 }
+
+// ----- Saved games (logged-in players only) -----
+
+const GAME_URLS = {
+  start: "api/games/start.php",
+  complete: "api/games/complete.php",
+};
+
+// Asks the server to open a saved game. Resolves to the game id, or null for guests and on failure
+// (the game is then played locally and not saved).
+async function startSavedGame() {
+  try {
+    const result = await authRequest(GAME_URLS.start, "POST", {});
+    return result.status === 201 && result.data ? result.data.game_id : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Sends the finished game. The server recomputes the score; only the facts of the game are sent.
+// Resolves to { stats } on success; rejects with a message safe to show the player.
+async function completeSavedGame(gameId, won, attempts, durationSeconds) {
+  const result = await authRequest(GAME_URLS.complete, "POST", {
+    game_id: gameId,
+    won: won,
+    attempts: attempts,
+    duration_seconds: durationSeconds,
+  });
+  if (result.status === 200 && result.data && result.data.stats) {
+    return result.data;
+  }
+  if (result.status === 401) {
+    throw new Error("You were logged out, so this game was not saved.");
+  }
+  if (result.status === 400) {
+    throw new Error("This game's result was not accepted by the server, so it was not saved.");
+  }
+  if (result.status === 409) {
+    throw new Error("This game was already finished or replaced, so it was not saved again.");
+  }
+  throw new Error("This game could not be saved.");
+}
+
+// Returns the logged-in player's account ({ user, stats }) or null for guests and on failure.
+async function fetchAccount() {
+  try {
+    const result = await authRequest("api/me.php", "GET");
+    return result.status === 200 && result.data && result.data.user ? result.data : null;
+  } catch (error) {
+    return null;
+  }
+}

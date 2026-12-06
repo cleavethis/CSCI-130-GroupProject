@@ -578,3 +578,33 @@ body.light-mode .form-field input[aria-invalid="true"] {
 .nav-logout:hover {
     background-color: rgba(0, 0, 0, 0.12);
 }
+
+/* Logged-in player's statistics on the play page */
+.stats {
+    margin: 8px 0;
+}
+
+.stats h2 {
+    margin: 0 0 4px;
+    font-size: 1.1rem;
+}
+
+.stats dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 2px 16px;
+    margin: 0;
+}
+
+.stats dt {
+    font-weight: bold;
+}
+
+.stats dd {
+    margin: 0;
+}
+
+.save-status:empty {
+    display: none;
+}

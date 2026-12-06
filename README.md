@@ -30,6 +30,11 @@ Prerequisites: XAMPP (Apache, PHP 8+, MariaDB/MySQL).
 
 Word list sources, licenses and cleaning rules are in `db/data/README.md`.
 
+Optional: add demo players and games so the leaderboard has data (`--clear` removes them again):
+`/opt/lampp/bin/php db/seed_demo_players.php`
+
+Leaderboard work (Phase 6) is described step by step in `docs/phase-6-leaderboard.md`.
+
 ## Running the tests
 
 Game logic tests (scoring, letter evaluation, input validation, game states) use Node's built-in runner, so nothing needs installing:
@@ -37,6 +42,10 @@ Game logic tests (scoring, letter evaluation, input validation, game states) use
 `node --test`
 
 Run it from the project root. It finds `tests/game.test.js`.
+
+API tests (accounts, saved games, scoring, abuse cases) need Apache and MySQL running with the database set up:
+
+`node --test tests/api.test.js`
 
 API docs and the full test plan will be added as those phases are built.
 
