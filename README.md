@@ -65,7 +65,7 @@ Leaderboard tests (sorting by every column in both directions, numeric time sort
 
 `node --test tests/leaderboard.test.js`
 
-API documentation is in `docs/api.md`. The full test plan will be added in Phase 7.
+The browser checks (keyboard and on-screen input, simulated server failures, keyboard sorting of the leaderboard, layout at phone and desktop widths) were run once and their screenshots are in `tests/screenshots/`. The test plan, the results and the known gaps are in [`tests/test-plan.md`](tests/test-plan.md). API documentation is in [`docs/api.md`](docs/api.md).
 
 10/22/2026 | v.0.1 | 5:00 PM
 - This version/update is more QOL (quality of life)
