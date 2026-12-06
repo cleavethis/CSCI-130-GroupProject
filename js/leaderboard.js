@@ -25,6 +25,8 @@ const players = [
 ];
 */
 
+// formatTime() and sortRows() live in js/leaderboard-logic.js (loaded first, unit tested)
+
 // Default sorting
 let currentSort = "score";
 let sortDirection = "desc";
@@ -84,18 +86,6 @@ function displayPlayers(playerList) {
         leaderboardBody.appendChild(row);
     });
 }
-// Tracks how fast they completed the game, and how many games they completed. The leaderboard will be sorted by score by default, but users can sort by any of the other columns as well.
-function formatTime(totalSeconds) {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    return (
-        String(hours).padStart(2, "0") + ":" +
-        String(minutes).padStart(2, "0") + ":" +
-        String(seconds).padStart(2, "0")
-    );
-}
 // Sort players based on the selected column and direction
 function sortPlayers(sortBy) {
     if (currentSort === sortBy) {
@@ -105,25 +95,7 @@ function sortPlayers(sortBy) {
         sortDirection = sortBy === "username" ? "asc" : "desc";
     }
 
-    const sortedPlayers = [...players].sort((a, b) => {
-        let result;
-
-        if (sortBy === "username") {
-            result = a[sortBy].localeCompare(b[sortBy]);
-        } else {
-            result = Number(a[sortBy]) - Number(b[sortBy]);
-        }
-
-        if (sortDirection === "desc") {
-            result *= -1;
-        }
-
-        return result ||
-            b.score - a.score ||
-            b.completedGames - a.completedGames ||
-            a.totalTime - b.totalTime ||
-            a.username.localeCompare(b.username);
-    });
+    const sortedPlayers = sortRows(players, currentSort, sortDirection);
 
     updateSortIndicators();
 

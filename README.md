@@ -47,6 +47,10 @@ API tests (accounts, saved games, scoring, abuse cases) need Apache and MySQL ru
 
 `node --test tests/api.test.js`
 
+Leaderboard tests (sorting by every column in both directions, numeric time sorting, tie-breaking, and the API totals) are in `tests/leaderboard.test.js`. The sorting tests need nothing; the API part needs Apache and MySQL and takes about 8 seconds:
+
+`node --test tests/leaderboard.test.js`
+
 API docs and the full test plan will be added as those phases are built.
 
 10/22/2026 | v.0.1 | 5:00 PM
