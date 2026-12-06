@@ -1,18 +1,93 @@
 # Wordle Web App
 
-A group project for CSCI 130 (Fall 2026): our own version of Wordle with accounts, saved games, per-player statistics and a sortable leaderboard.
+A group project for CSCI 130 (Fall 2026): our own version of Wordle with accounts, saved games, per-player statistics and a sortable leaderboard. Built with HTML, CSS and JavaScript on the client, a PHP API on the server and a MySQL/MariaDB database.
 
-- **Client:** HTML, CSS and JavaScript Wordle interface and game logic
-- **Server:** PHP API for the word dataset, authentication, statistics and the leaderboard
-- **Database:** MySQL/MariaDB with users, game sessions and persistent player statistics
-- **Pages:** Home, Rules, Creator, Play, Login/Register and Leaderboard
-- **Core rule:** six guesses for each five-letter target word
+## Quick start (about 5 minutes)
+
+**You need:**
+- **PHP 8.0 or newer** with the `pdo_mysql` extension
+- **MySQL or MariaDB** (MariaDB 10.2+ / MySQL 8.0.16+), running, with an admin account (`root`)
+- **Node.js 18 or newer** only if you want to run the tests
+
+[XAMPP](https://www.apachefriends.org/) provides PHP and MariaDB together, and is what we developed on (PHP 8.2, MariaDB 10.4).
+With XAMPP, start MySQL from its control panel (Linux: `sudo /opt/lampp/lampp start`), and use its `php` and `mysql`
+programs in place of the plain `php` and `mysql` below (Linux: `/opt/lampp/bin/`, Windows: `C:\xampp\php\` and
+`C:\xampp\mysql\bin\`).
+
+Run these from the project folder (the one that contains `index.html`):
+
+**1. Create the database, tables and the app's database account**
+
+```
+mysql -u root -e "source db/schema.sql"
+```
+
+(If your `root` has a password, add `-p`. `source` is used instead of `<` so it also works in PowerShell.)
+
+**2. Load the word lists into the database** (8,636 allowed guesses, 2,327 possible answers)
+
+```
+php db/seed_words.php
+```
+
+(If `root` has a password, set `SEED_DB_PASS` first, for example `SEED_DB_PASS=secret php db/seed_words.php`. `SEED_DB_USER` and `SEED_DB_HOST` can be set the same way.)
+
+**3. Create the settings file**
+
+```
+cp api/config.example.php api/config.php
+```
+
+(Windows: `copy api\config.example.php api\config.php`.) **No edits are needed**: the defaults match the account that step 1
+created (user `wordle_app`, password `wordle130`, database `wordle`). `api/config.php` is gitignored because it holds
+credentials. That password is for local development only.
+
+**4. Start the site** (PHP's built-in server, so no Apache setup is needed)
+
+```
+php -S localhost:8000
+```
+
+Then open **http://localhost:8000/**. Leave that terminal open while you use the site.
+
+Using XAMPP's Apache instead? Copy or link the project folder into `htdocs` and open `http://localhost/<folder-name>/`. All
+links inside the site are relative, so any folder name works.
+
+**5. Check it works**
+
+- http://localhost:8000/api/ping.php shows `{"ok":true,...}` (PHP is running)
+- http://localhost:8000/api/words.php shows a long list of words (the database is connected and seeded)
+- Open **Login**, create an account, then **Play**, finish a game and look at **Leaderboard**
+
+Optional: add demo players and games so the leaderboard has data (`--clear` removes them again): `php db/seed_demo_players.php`
+
+### If something goes wrong
+
+| What you see | Cause and fix |
+|---|---|
+| `could not find driver` in the PHP log, or the words/leaderboard calls return a 500 error | PHP is missing the `pdo_mysql` extension. Enable it in `php.ini` (`extension=pdo_mysql`), or use XAMPP's PHP |
+| The play page says "The word list is unavailable" | The word lists were not loaded (repeat step 2), the database is not running, or `api/config.php` is missing (step 3) |
+| `Access denied for user 'wordle_app'` | Repeat step 1 (it recreates the account) and check that the values in `api/config.php` are the defaults above |
+| `Access denied for user 'root'` in step 1 or 2 | Your `root` has a password: add `-p` in step 1 and set `SEED_DB_PASS` in step 2 |
+| `mysql` or `php` is "not found" | Use the full path to XAMPP's copy (see above) or add its folder to your PATH |
+| PHP cannot connect through `localhost` (for example system PHP with XAMPP's MySQL) | Set `DB_HOST` to `'127.0.0.1'` in `api/config.php`, or run XAMPP's own `php` |
+| Port 8000 is in use | Use another port, for example `php -S localhost:8080` |
+
+The server's real error messages go to PHP's error log, never to the browser (the browser only gets a short generic message).
 
 ## Documentation
 
 - [API documentation](docs/api.md): every endpoint with method, access, request, response and status codes
 - [Database design](docs/database.md): ER diagram, tables, how statistics are calculated, duplicate protection (the SQL is in [`db/schema.sql`](db/schema.sql))
 - [Word dataset sources, licenses and cleaning rules](db/data/README.md)
+- [Test plan, results and known gaps](tests/test-plan.md)
+
+## Settings
+
+`api/config.php` holds PHP constants (not environment variables):
+
+- `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: where the database is and the account the API uses
+- `MAX_DURATION`: the longest game length in seconds that the server accepts when a game is completed (default 3600)
 
 ## Credits and references
 
@@ -23,49 +98,33 @@ A group project for CSCI 130 (Fall 2026): our own version of Wordle with account
   statistics and leaderboard are our own work.
 - Word lists: ENABLE and `popular.txt` (see the dataset README above for the citation).
 
-## Setup (XAMPP / LAMP)
-
-Prerequisites: XAMPP (Apache, PHP 8+, MariaDB/MySQL).
-
-1. Start the servers: `sudo /opt/lampp/lampp start`
-2. Serve the project by linking it into htdocs (adjust the path to your clone):
-   `sudo ln -s /path/to/CSCI-130-GroupProject /opt/lampp/htdocs/130/groupProject`
-3. Copy `api/config.example.php` to `api/config.php` and fill in the settings (`api/config.php` is gitignored, so real credentials are never committed). The file holds PHP constants, not environment variables:
-   - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: where the database is and the account the API uses (the defaults match the account that `db/schema.sql` creates)
-   - `MAX_DURATION`: the longest game length in seconds that the server accepts when a game is completed (default 3600)
-4. Open http://localhost/130/groupProject/ and check http://localhost/130/groupProject/api/ping.php returns `{"ok":true,...}`.
-
-## Database setup
-
-1. Create the database, tables and the `wordle_app` account (XAMPP's MySQL root has no password):
-   `/opt/lampp/bin/mysql -u root < db/schema.sql`
-2. Load the word lists into the `words` table:
-   `/opt/lampp/bin/php db/seed_words.php`
-3. Make sure `api/config.php` (copied from `api/config.example.php`) matches the account in `db/schema.sql`.
-4. Check http://localhost/130/groupProject/api/words.php returns JSON with `answers` and `allowed` lists.
-
-Word list sources, licenses and cleaning rules are in `db/data/README.md`.
-
-Optional: add demo players and games so the leaderboard has data (`--clear` removes them again):
-`/opt/lampp/bin/php db/seed_demo_players.php`
-
 ## Running the tests
 
-Game logic tests (scoring, letter evaluation, input validation, game states) use Node's built-in runner, so nothing needs installing:
+Run from the project folder. Node's built-in test runner is used, so nothing needs installing.
 
-`node --test tests/game.test.js`
+**Game logic (no server needed):**
 
-Run it from the project root. (Plain `node --test` runs every test file, including the API ones below, which need the server.)
+```
+node --test tests/game.test.js
+```
 
-API tests (accounts, saved games, scoring, abuse cases) need Apache and MySQL running with the database set up:
+**API tests** (accounts, saved games, scoring, abuse cases, leaderboard totals) need the site running as in Quick start
+step 4, and must be told its address:
 
-`node --test tests/api.test.js`
+```
+API_BASE=http://localhost:8000/api node --test tests/api.test.js tests/leaderboard.test.js
+```
 
-Leaderboard tests (sorting by every column in both directions, numeric time sorting, tie-breaking, and the API totals) are in `tests/leaderboard.test.js`. The sorting tests need nothing; the API part needs Apache and MySQL and takes about 8 seconds:
+(Windows PowerShell: `$env:API_BASE="http://localhost:8000/api"; node --test tests/api.test.js tests/leaderboard.test.js`.
+If you serve the project from XAMPP's `htdocs` instead, use that address, for example
+`http://localhost/<folder-name>/api`.) These tests create throwaway players in the database and take about 15 seconds,
+because the server rejects impossible game durations.
 
-`node --test tests/leaderboard.test.js`
+Expected result: **62 tests pass** (14 game logic, 16 API, 32 leaderboard).
 
-The browser checks (keyboard and on-screen input, simulated server failures, keyboard sorting of the leaderboard, layout at phone and desktop widths) were run once and their screenshots are in `tests/screenshots/`. The test plan, the results and the known gaps are in [`tests/test-plan.md`](tests/test-plan.md). API documentation is in [`docs/api.md`](docs/api.md).
+The browser checks (keyboard and on-screen input, simulated server failures, keyboard sorting of the leaderboard, layout at phone and desktop widths) were run once and their screenshots are in `tests/screenshots/`. The test plan, the results and the known gaps are in [`tests/test-plan.md`](tests/test-plan.md).
+
+## Version history
 
 10/22/2026 | v.0.1 | 5:00 PM
 - This version/update is more QOL (quality of life)
