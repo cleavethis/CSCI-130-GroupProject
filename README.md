@@ -82,12 +82,71 @@ The server's real error messages go to PHP's error log, never to the browser (th
 - [Word dataset sources, licenses and cleaning rules](db/data/README.md)
 - [Test plan, results and known gaps](tests/test-plan.md)
 
-## Settings
+## Configuration and environment variables
 
-`api/config.php` holds PHP constants (not environment variables):
+**`api/config.php`** (copied from `api/config.example.php`, gitignored) holds PHP constants for the web API:
 
-- `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`: where the database is and the account the API uses
-- `MAX_DURATION`: the longest game length in seconds that the server accepts when a game is completed (default 3600)
+| Setting | Default | Meaning |
+|---|---|---|
+| `DB_HOST` | `localhost` | Where the database server is |
+| `DB_NAME` | `wordle` | Database name (created by `db/schema.sql`) |
+| `DB_USER` | `wordle_app` | The API's database account (least privilege: it cannot delete rows or change tables) |
+| `DB_PASS` | `wordle130` | That account's password (local development only; change it for any real deployment, in both `db/schema.sql` and `api/config.php`) |
+| `MAX_DURATION` | `3600` | Longest game length in seconds the server accepts when a game is completed |
+
+**Environment variables** (all optional) used by the command-line scripts and tests:
+
+| Variable | Used by | Default | Meaning |
+|---|---|---|---|
+| `SEED_DB_HOST` | `db/seed_words.php`, `db/seed_demo_players.php` | `localhost` | Database host for seeding |
+| `SEED_DB_USER` | same | `root` | Admin account used to seed (the API account can only read the word list) |
+| `SEED_DB_PASS` | same | empty | That account's password |
+| `API_BASE` | `tests/api.test.js`, `tests/leaderboard.test.js` | `http://localhost/130/groupProject/api` | Address of the running API, for example `http://localhost:8000/api` |
+
+## Project layout
+
+```
+index.html, rules.html, contact.html, play.html, login.html, leaderboard.html   the six pages
+styles.css, theme.js        shared styling and the light/dark toggle
+js/game.js                  game rules: letter evaluation, scoring, validation (no DOM, unit tested)
+js/ui.js, js/api.js         the play page: drawing and input, and the calls to the server
+js/auth.js                  login, registration and the logged-in navigation
+js/leaderboard.js           leaderboard page; js/leaderboard-logic.js is its sorting and time formatting (unit tested)
+api/                        PHP endpoints (see docs/api.md); session.php and db.php are shared helpers
+db/schema.sql               creates the database, tables and the app account
+db/seed_words.php           loads the word dataset (db/data/); seed_demo_players.php adds sample players
+docs/                       API documentation and database design
+tests/                      automated tests, test plan and screenshots
+```
+
+## Word dataset and citation
+
+Two plain-text lists of uppercase five-letter words, loaded into the `words` table by `db/seed_words.php`:
+
+- `db/data/allowed.txt` (8,636 words): every word accepted as a guess. The five-letter entries of the **ENABLE** word list
+  (`enable1.txt`), a public-domain Scrabble-style dictionary. Mirror used: https://github.com/dolph/dictionary
+- `db/data/answers.txt` (2,327 words): the words a target can be chosen from. The five-letter ENABLE words that also appear
+  in `popular.txt` from the same repository (Wiktionary's TV and movie-script frequency lists, licensed CC BY-SA),
+  with plurals ending in `s` and six offensive words removed.
+
+The full cleaning rules are in [`db/data/README.md`](db/data/README.md).
+
+## Demo walkthrough
+
+A five-minute path through everything the project does (start the site as in Quick start first):
+
+1. **Registration and login.** Open **Login**, create an account (3-20 letters, numbers or underscores; password 8-72
+   characters), then log out and log back in. Wrong passwords and duplicate usernames show a message.
+2. **Gameplay.** Open **Play**. Type with the keyboard or click the on-screen keys; guesses must be real five-letter words.
+   Tiles show correct, misplaced or absent letters with colors *and* marks, and the keys remember the best state of each letter.
+3. **Score calculation.** The points available halve with each guess: 1st guess 1024, 2nd 512, 3rd 256, 4th 128, 5th 64,
+   6th 32. A game not solved in six guesses earns 0. The end-of-game summary shows the word, result, points and time.
+4. **Persistence.** While logged in, the stats panel shows cumulative score, games played, games won and total time. Reload
+   the page, or log out and back in: the numbers are unchanged, because they are calculated from the saved games.
+5. **Leaderboard sorting.** Open **Leaderboard**. Click a column header (or Tab to it and press Enter) to sort, and click
+   again to reverse. The active column and direction are shown with an arrow. Ties are broken by score, completed games,
+   total time, then username. For a fuller table first run `php db/seed_demo_players.php` (demo players, password
+   `password123`; `--clear` removes them).
 
 ## Credits and references
 
@@ -178,11 +237,8 @@ The leaderboard was tested to verify that its features work correctly, the inter
 | Keyboard Accessibility | Sorting buttons can be navigated to and activated using the keyboard. | Passed |
 | API Error Handling | Displays an error message when the API is unavailable. | Passed |
 
-### Pending QA Tests
+### Later QA
 
-The following tests require registered player accounts and saved game results:
-
-- Verify that player information displays correctly.
-- Verify player scores and game statistics.
-- Verify total completion time.
-- Verify sorting using actual player records.
+The checks that needed registered players and saved games (player information, scores and statistics, total time, and
+sorting with real player records) were completed afterwards and are recorded in [`tests/test-plan.md`](tests/test-plan.md),
+with the automated tests in `tests/leaderboard.test.js`.
